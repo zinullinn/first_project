@@ -36,6 +36,13 @@ def main():
     settings = load_settings()
     background = pygame.image.load(str(ROOT / "AnimatedStreet.png")).convert()
     background = pygame.transform.scale(background, (WIDTH, HEIGHT))
+    if pygame.mixer.get_init():
+        try:
+            pygame.mixer.music.load(str(ROOT / "background.wav"))
+            pygame.mixer.music.set_volume(0.3 if settings["sound"] else 0.0)
+            pygame.mixer.music.play(-1)
+        except pygame.error:
+            pass
     crash_sound = pygame.mixer.Sound(str(ROOT / "crash.wav")) if pygame.mixer.get_init() else None
     coin_sound = tone(880) if pygame.mixer.get_init() else None
     if crash_sound is None:  # Race expects playable sound objects even on systems without audio.
@@ -130,6 +137,8 @@ def main():
                     levels = ("easy", "normal", "hard")
                     settings["difficulty"] = levels[(levels.index(settings["difficulty"]) + 1) % len(levels)]
                 elif back.collidepoint(mouse): state = "menu"
+                if pygame.mixer.get_init():
+                    pygame.mixer.music.set_volume(0.3 if settings["sound"] else 0.0)
                 save_settings(settings)
 
         elif state == "leaderboard":

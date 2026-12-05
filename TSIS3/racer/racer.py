@@ -88,7 +88,9 @@ class Race:
             self.event = None
         difficulty, density = DIFFICULTY[self.settings["difficulty"]]
         level = self.progress
-        base = (3.5 + level * 2.2) * difficulty
+        # Preserve Practice 11's traffic acceleration at each five-coin milestone,
+        # while also scaling the course as the finish gets closer.
+        base = (5 + level * 1.5 + self.coin_value // 5) * difficulty
         speed = base * (1.75 if self.power == "NITRO" else 1)
         self.distance += speed * 4.5 * dt
         self.player.x += (int(keys[pygame.K_RIGHT]) - int(keys[pygame.K_LEFT])) * int(280 * dt)
